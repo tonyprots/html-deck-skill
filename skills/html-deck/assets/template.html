@@ -130,6 +130,10 @@ h3{font-weight:700;letter-spacing:-.008em}
 .hand.pin{position:absolute;margin:0;z-index:2;max-width:260px}
 .hand-arrow{display:block;width:64px;height:40px;margin-top:4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .kicker{font-family:var(--font-label);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--measured-deep);margin-bottom:8px}
+/* крошка «Раздел / Тема» над заголовком: где мы в деке; заголовок под ней называет, что на слайде */
+.kicker.crumb{display:flex;flex-wrap:nowrap;white-space:nowrap;letter-spacing:.06em;color:var(--ink-faint);margin-bottom:10px}
+.kicker.crumb span+span::before{content:"/";margin:0 10px;color:var(--ink-faint);opacity:.55}
+.kicker.crumb span.on{color:var(--measured-deep)}
 .lede{font-size:17px;color:var(--ink-soft);max-width:var(--read);margin-top:10px}
 .note{font-size:14px;line-height:1.43;color:var(--ink-faint);max-width:var(--read)}
 .note.quote{color:var(--ink);font-size:15px;max-width:var(--wide)}
@@ -503,18 +507,18 @@ html.export .slide.on{transition:none;animation:none}
 <section class="slide divider">
   <p class="dv-num">Раздел 1 из 4</p>
   <h2 class="dv-title">Рынок</h2>
-  <p class="dv-sub">Тезис раздела одной фразой</p>
+  <p class="dv-sub">Одна фраза о том, почему раздел идёт сейчас</p>
   <ol class="dv-nav"><li class="cur">1 Рынок</li><li>2 Деньги</li><li>3 Внедрение</li><li>4 Выводы</li></ol>
 </section>
 
 <!-- СЛАЙД: две карточки под лидом с двоеточием (follow) -->
 <section class="slide">
-  <div class="slide-head"><h2>Заголовок — главная мысль слайда, договорённая до конца</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Заголовок называет, о чём слайд</h2></div>
   <p class="lede">Лид в одну-две строки, и если он кончается двоеточием, тело идёт сразу под ним:</p>
   <div class="body follow" style="--body-gap:26px">
     <div class="cards c2 grow" style="gap:22px">
-      <div class="card"><h3>Чат — отвечает на вопрос</h3><p>Один-два коротких предложения о том, что это и почему важно.</p></div>
-      <div class="card warm"><h3>Агент — делает работу <span style="color:var(--measured-deep)">здесь мы</span></h3><p>Тёплая карточка отмечает «это про нас». Один такой акцент на слайд.</p></div>
+      <div class="card"><h3>Чат — отвечает на вопрос</h3><p>Одно-два коротких предложения о том, что это и почему важно. Карточка тянется по высоте слайда, поэтому текста в ней — на три строки.</p></div>
+      <div class="card warm"><h3>Агент — делает работу <span style="color:var(--measured-deep)">здесь мы</span></h3><p>Тёплая карточка отмечает «это про нас». Один такой акцент на слайд, остальные карточки остаются нейтральными.</p></div>
     </div>
     <div>
       <p class="bars-h">Подпись шкалы: что мерим и за какой период</p>
@@ -529,7 +533,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: три карточки с тегами и сносками по низу (airy) -->
 <section class="slide">
-  <div class="slide-head"><h2>Три карточки: у всех тег, у всех сноска на одной линии</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Три карточки: у всех тег, у всех сноска на одной линии</h2></div>
   <p class="lede">Лид-утверждение: <span class="mk">что слайд доказывает</span>.</p>
   <div class="body airy">
     <div class="cards c3 grow">
@@ -543,7 +547,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: плотный ряд из четырёх карточек с чипами и лесенка -->
 <section class="slide">
-  <div class="slide-head"><h2>Четыре ступени и наша лесенка под ними</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Четыре ступени и наша лесенка под ними</h2></div>
   <div class="body follow" style="--body-gap:26px;padding-top:26px">
     <div class="cards c4 grow">
       <div class="card"><span class="tag">1 · База</span><h3>Что входит</h3><p>Коротко: что клиент получает на&nbsp;этой ступени.</p><ul class="pl"><li>Основная функция</li><li>Лимит или квота</li></ul><div class="chips compact"><span class="chip bare">Игрок А</span><span class="chip bare">Игрок Б</span></div></div>
@@ -561,7 +565,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: матрица 2×2 -->
 <section class="slide">
-  <div class="slide-head"><h2 class="w-wide">Матрица: две компании на две линии бизнеса</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2 class="w-wide">Матрица: две компании на две линии бизнеса</h2></div>
   <div class="body">
     <div class="matrix grow">
       <div></div>
@@ -580,7 +584,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: таблица -->
 <section class="slide">
-  <div class="slide-head"><h2>Таблица: только горизонтальные линейки, первая колонка жирная</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Таблица: только горизонтальные линейки, первая колонка жирная</h2></div>
   <p class="lede">Лид-утверждение.</p>
   <div class="body airy">
     <table class="grow">
@@ -596,7 +600,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: таймлайн -->
 <section class="slide">
-  <div class="slide-head"><h2>Таймлайн: одна строка на игрока, статус справа</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Таймлайн: одна строка на игрока, статус справа</h2></div>
   <div class="body airy">
     <div class="tl grow">
       <div class="tlrow"><span class="when">мар 2024</span><span class="what"><strong>Игрок А</strong> — что запустил и почём</span><span class="end">апр 2025: влит в тарифы<u>база подорожала на 17%</u></span></div>
@@ -608,9 +612,9 @@ html.export .slide.on{transition:none;animation:none}
   </div>
 </section>
 
-<!-- СЛАЙД: четыре квадрата — короткие сущности с иконкой и одной сноской; вывода нет, заголовок всё сказал -->
+<!-- СЛАЙД: четыре квадрата — короткие сущности с иконкой и одной сноской; вывода нет: слайд показывает состав -->
 <section class="slide">
-  <div class="slide-head"><h2>Заголовок-утверждение, а под ним четыре равных варианта</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Четыре квадрата: равные варианты с иконкой и сноской</h2></div>
   <div class="body airy">
     <!-- пометка от руки: одна на слайд, в потоке над блоком, на который указывает, стрелка к нему -->
     <p class="hand" style="margin-left:280px">два наших — слева<svg class="hand-arrow" viewBox="0 0 64 40" aria-hidden="true"><path d="M58 4C46 14 30 22 8 30"/><path d="M8 30l10-11M8 30l13 3"/></svg></p>
@@ -625,7 +629,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: круговая — состав целого с итогом в центре; доли считаются через pathLength = итог -->
 <section class="slide">
-  <div class="slide-head"><h2>Из чего состоит целое: 431 источник</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Из чего состоит целое: 431 источник</h2></div>
   <div class="body" style="--body-gap:24px">
     <div class="donut grow"><div class="dring"><svg viewBox="0 0 200 200" role="img" aria-label="431 источник по типам"><g transform="rotate(-90 100 100)">
       <circle cx="100" cy="100" r="80" fill="none" stroke="var(--flame)" stroke-width="36" pathLength="431" stroke-dasharray="189 242" stroke-dashoffset="0"/>
@@ -639,7 +643,7 @@ html.export .slide.on{transition:none;animation:none}
 
 <!-- СЛАЙД: «Что забрать» — уроки раздела для зала, ссылки светлыми чипами; вывода внизу нет -->
 <section class="slide">
-  <div class="slide-head"><h2>Что забрать из этого раздела</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Что забрать из этого раздела</h2></div>
   <div class="body follow" style="--body-gap:18px">
     <div class="links"><a href="#">SkillStore <span>добавляйте в избранное</span></a><a href="#">GitHub <span>ставьте звёздочки</span></a></div>
     <div class="lessons" style="flex:1;min-height:0">
@@ -673,7 +677,7 @@ html.export .slide.on{transition:none;animation:none}
 <!-- ДОКЛАД: «Что сделать в первую очередь» — перед бенто итогов. 3–4 шага повелительно, последний может быть .warm;
      справа ссылки, которые зал фотографирует. Шаги, а не карточки с абзацами -->
 <section class="slide">
-  <div class="slide-head"><h2>Что сделать в&nbsp;первую очередь</h2></div>
+  <div class="slide-head"><p class="kicker crumb"><span>Раздел</span><span class="on">Тема</span></p><h2>Что сделать в&nbsp;первую очередь</h2></div>
   <div class="body" style="--body-gap:16px;padding-top:26px">
     <div class="first">
       <ol class="fs">
