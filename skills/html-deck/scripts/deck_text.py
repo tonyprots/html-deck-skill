@@ -19,6 +19,9 @@ humanizer-ru / editorial и для заметок докладчика. С `--li
   расшифровки». Для доклада перед залом без технического фона проверить
   каждое: объяснено на этом или раньше — оставить, нет — убрать или
   перевести. Печатается списком, флагом не считается.
+- `service` — похоже на служебное: источник, методика, оговорка о данных,
+  рабочая пометка. Такое автор снимает с каждой деки; место ему в чате или
+  в `drafts/`. Список на просмотр: «проверить» бывает и по делу.
 """
 import html
 import re
@@ -30,11 +33,20 @@ SWING = [
     re.compile(r"(?<![\wЁё])[Нн]е\s+(?!только\b|всегда\b|сразу\b|просто\b|важно\b)[^,.;:!?\n«»]{1,40}?,\s+а\s+(?!не\b|также\b|потом\b)", re.U),
     re.compile(r"[\wЁё»]+,\s+а\s+не\s+(?!только\b)[\wЁё]+", re.U),
 ]
+SERVICE = re.compile("|".join([
+    r"(?m:^)\s*[*¹²³†]\s*\S", r"\bисточник[аи]?\s*:", r"\bсноск[аи]\b", r"\bпояснени[ея]\b", r"\bметодик[аи]\b", r"\bпогрешност",
+    r"\b(?:наш[аи]?|мо[йя])\s+(?:расч[её]т|оценк[аи]|подсч[её]т)", r"\bоценк[аи]\s+команды", r"\bпо\s+(?:оценке\s+команды|модели|финмодели|СПАРК\w*|справке)\b",
+    r"\b(?:данных|расч[её]та|оценки|итогов)\s+(?:пока\s+)?(?:нет|мало|недостаточно|не\s+хватает)\b", r"\bнет\s+данных\b", r"\bнд\b",
+    r"\bне\s+(?:раскрыва\w+|публику\w+|опубликова\w+|сообщал\w+|найден[оаы]?|нашл[иа]|подтвержд[её]н\w*|проверял\w*|оценивал\w*|показала\s+сама)\b", r"\bпроверки\s+нет\b",
+    r"\bуточня(?:ем|ется)\b", r"\bжд[её]м\s+(?:ответ|подтвержд|данны)", r"(?m:^)\s*(?:проверить|уточнить|дописать|todo|tbd)\b",
+    r"\bкак\s+(?:считали|собрали|собирали|читать\s+цифры)\b", r"\bчто\s+не\s+считаем\b", r"\bв\s+сумму\s+не\s+вход", r"\bв\s+одном\s+масштабе\b",
+    r"\bпо\s+состоянию\s+на\b", r"\bсрез\s+на\b", r"\bпоказано\s+\d+\s+\w+\s+из\s+\d+", r"\bне\s+факт\s+из\s+источник",
+]), re.I | re.U)
 LATIN = re.compile(r"(?<![\w/.@-])[A-Za-z][A-Za-z0-9+#.-]*[A-Za-z0-9+#]|(?<![\w/.@-])[A-Za-z](?![\w])")
 
 
 def sections(src: str):
-    return re.findall(r'<section class="slide([^"]*)"[^>]*>(.*?)</section>', src, flags=re.S)
+    return re.findall(r'<section\b[^>]*?\bclass="slide([^"]*)"[^>]*>(.*?)</section>', src, flags=re.S)
 
 
 def clean(fragment: str) -> str:
@@ -59,6 +71,31 @@ def dump(path: str) -> str:
     return "\n".join(out)
 
 
+def service(text: str):
+    """Строки, похожие на служебные: (найденное, строка)."""
+    for line in text.replace("\xa0", " ").replace("\u2060", "").split("\n"):
+        m = SERVICE.search(line)
+        if m:
+            line = line.strip()
+            a = max(0, line.find(m.group().strip()) - 40)
+            yield m.group().strip(), ("…" if a else "") + line[a:a + 110]
+
+
+def find(path: str, genre: str = "talk"):
+    """Замечания к тексту деки: (индекс слайда с нуля, вид, пояснение, первая строка слайда)."""
+    for i, (cls, body) in enumerate(sections(open(path, encoding="utf-8").read())):
+        text = clean(body)
+        flat = re.sub(r"\s+", " ", text.replace("\xa0", " "))
+        n, top = len(WORD.findall(flat)), text.split("\n")[0][:80]
+        if kind_of(cls) == "slide" and n > LIMITS[genre]:
+            yield i, "words", f"{n} слов при пороге {LIMITS[genre]}", top
+        for rx in SWING:
+            for m in rx.finditer(flat):
+                yield i, "swing", f"…{flat[max(0, m.start() - 12):m.end() + 20]}…", top
+        for hit, line in service(text):
+            yield i, "service", line, top
+
+
 def lint(path: str, genre: str) -> int:
     src = open(path, encoding="utf-8").read()
     limit, flags, latin_all = LIMITS[genre], 0, {}
@@ -77,6 +114,9 @@ def lint(path: str, genre: str) -> int:
             for m in rx.finditer(flat):
                 flags += 1
                 print(f"       swing: …{flat[max(0, m.start() - 12):m.end() + 20]}…")
+        for hit, line in service(text):
+            flags += 1
+            print(f"       service: {line}")
         for w in LATIN.findall(flat):
             if len(w) > 1:
                 latin_all.setdefault(w, i)

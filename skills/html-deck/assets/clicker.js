@@ -60,7 +60,13 @@
     return asked;
   }
 
-  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  /* Только настоящие слайды. Эффект человечка «разбивает» обложку на
+     осколки — копии слайда с тем же классом `.slide` (и `.on`) внутри
+     `.fx-shard`. Посчитанные как слайды, они раздували счётчик на пульте
+     (48 → 138) и пускали «вперёд» за последний слайд (19.12.2026). */
+  var slides = [].slice.call(document.querySelectorAll('.slide')).filter(function (s) {
+    return !s.classList.contains('fx-clone') && !(s.closest && s.closest('.fx-shard'));
+  });
   if (!slides.length) return;
 
   var code = null, timer = null, lastSeq = null, told = null, primed = false;

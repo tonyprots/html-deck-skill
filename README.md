@@ -30,10 +30,10 @@ npx skills add tonyprots/html-deck-skill --skill html-deck
 Затем попросите агента:
 
 > Используй html-deck. Собери HTML-презентацию для команды по итогам квартала,
-> на 10 минут. Сначала предложи план; после согласования сохрани деку в index.html.
+> на 10 минут. Сначала предложи план; после согласования собери деку.
 
 Агент уточнит аудиторию и исходные материалы, предложит план, затем соберёт деку.
-Откройте `index.html` в браузере. Стрелки и пробел листают слайды, F включает полный экран.
+Откройте готовый HTML-файл в браузере. Стрелки и пробел листают слайды, F включает полный экран.
 Для правки готовой презентации: «Используй html-deck, причеши эту деку» и путь к файлу.
 
 Результат — HTML-презентация. PPTX скилл не создаёт. Текстовые правила рассчитаны на русский язык.
@@ -56,12 +56,16 @@ npx skills add tonyprots/html-deck-skill --skill html-deck
   переделывать дёшево.
 - **Фиксированная сцена.** Слайд 1280×720 масштабируется целиком,
   сохраняя пропорции блоков. Перед показом на другом устройстве нужно проверить шрифты и переносы.
-- **Аудит вместо «мне кажется».** `audit-browser.js` проходит все слайды и
-  ловит зазоры меньше 8 px, вылеты, контраст ниже нормы (и на
+- **Одна проверка перед показом.** `check_deck.py` проверяет вёрстку, каждый шаг анимации
+  и полноэкранный режим, ищет на слайдах служебные фразы. Окно браузера не открывается.
+  Агент запоминает версию деки, которую вы уже видели, сверяет с ней следующую
+  и называет пропавшие слайды, числа и кнопки.
+- **Аудит вместо «мне кажется».** `audit-browser.js` измеряет все слайды и
+  ловит наезды текста, зазоры меньше 8 px, элементы за краем слайда, контраст ниже нормы (и на
   полупрозрачных фонах тоже), кегль меньше 12 px, тёмные плашки в светлой деке,
   наложение кнопок на контент и забытую фавиконку из шаблона.
-  `deck_text.py --lint` считает слова на слайд, ловит качели «не X, а Y» и
-  выписывает латиницу, которую залу придётся расшифровывать.
+  `deck_text.py --lint` считает слова на каждом слайде, ловит обороты «не X, а Y» и
+  собирает в список слова на латинице: залу может понадобиться их расшифровка.
 - **Два режима.** «Собрать с нуля» из шаблона и «причесать» готовую деку.
   Во втором режиме агент делит находки на то, что правит сам, что показывает диффом и что
   оставляет вам в разделе «На решение автора». Продиктованное вами дословно
@@ -78,8 +82,9 @@ npx skills add tonyprots/html-deck-skill --skill html-deck
 
 ## Установка
 
-Нужен агент с поддержкой `SKILL.md`. Python-скрипты используют стандартную библиотеку;
-для проверки вёрстки агенту нужен доступ к браузеру либо помощь с запуском аудита в DevTools.
+Нужен агент с поддержкой `SKILL.md`. Python-скрипты используют только стандартную библиотеку.
+Исключение — `check_deck.py` и скрипты, которые его запускают: им нужен [Playwright](https://playwright.dev/python/docs/intro) с Chromium.
+Без Playwright вёрстку проверяют через браузер агента или в DevTools.
 
 **Claude Code**, через маркетплейс плагинов:
 
@@ -106,6 +111,22 @@ ln -s "$PWD/html-deck-skill/skills/html-deck" ~/.claude/skills/html-deck
 Для Codex создайте каталог `~/.agents/skills/` и поместите ссылку туда.
 Если `html-deck` уже установлен, сначала проверьте существующую папку; эти команды её не заменяют.
 
+### Обновление
+
+В начале работы агент проверяет, не вышла ли новая версия. Если вышла, он спрашивает, обновить ли скилл,
+и после вашего «да» сам выполняет команду, подходящую к способу установки:
+
+| Как установлен | Команда |
+|---|---|
+| Плагин Claude Code | `claude plugin update html-deck@tonyprots`, затем перезапустите Claude Code |
+| skills CLI, в проекте | `npx skills update html-deck -p` |
+| skills CLI, для всех проектов | `npx skills update html-deck -g` |
+| Клон репозитория | `git pull --ff-only` в папке клона |
+
+Проверка обновлений появилась в версии 1.2.0. Если у вас 1.0.0 или 1.1.0, один раз обновите скилл вручную командой из таблицы.
+Скрипт `update_check.py` обращается к GitHub не чаще раза в неделю и узнаёт только номер последнего релиза. Сведений о деках он не отправляет.
+Выключить проверку обновлений можно переменной окружения `HTML_DECK_NO_UPDATE_CHECK=1`.
+
 ## Использование
 
 Скрипты работают и без агента. После клонирования выполните команды **из корня репозитория**:
@@ -121,12 +142,15 @@ python3 skills/html-deck/scripts/apply-theme.py example.html skills/html-deck/th
 python3 skills/html-deck/scripts/deck_text.py example.html --lint
 python3 skills/html-deck/scripts/deck_text.py example.html --lint --genre analytic
 
+# проверить вёрстку, шаги анимации и полноэкранный режим (нужен Playwright)
+python3 skills/html-deck/scripts/check_deck.py example.html
+
 # необязательно: добавить блок пульта и запрет индексации
 python3 skills/html-deck/scripts/add-clicker.py example.html --noindex -o public/deck.html
 ```
 
 Откройте `example.html` в браузере. Пульту нужен отдельный ретранслятор, см. [ограничения](#ограничения).
-Код выхода 1 у текстового линтера означает найденные замечания: их нужно разобрать по контексту.
+Код выхода 1 у текстового линтера и `check_deck.py` означает найденные замечания: их нужно разобрать по контексту.
 
 Аудит вёрстки лежит в [scripts/audit-browser.js](skills/html-deck/scripts/audit-browser.js). Его выполняют на открытой
 деке при окне 1280×720: агент делает это через доступный браузерный инструмент, а
@@ -170,12 +194,12 @@ python3 skills/html-deck/scripts/add-clicker.py example.html --noindex -o public
 |---|---|
 | `SKILL.md` | 13 правил, два режима работы, приём правок |
 | `assets/template.html` | каркас: сцена, токены, 15 типовых слайдов (обложка, перебивка, карточки в две колонки, карточки в три колонки, четыре карточки с лесенкой, матрица, таблица, таймлайн, квадраты, круговая, «Что забрать», бенто итогов, «Кто говорит», «Что сделать в первую очередь», «Спасибо») |
-| `references/text-rules.md` | заголовок, лид, вывод, что вычёркивать, словарь, форматы чисел, 41 пара «было → стало» |
+| `references/text-rules.md` | заголовок, лид, вывод, что вычёркивать, словарь, форматы чисел, 47 пар «было → стало» |
 | `references/repeat-offenders.md` | что агент делал не так по нескольку раз; с этого начинается режим «причесать» |
 | `references/layout-rules.md` | сцена, зазоры, карточки, цвет и контраст, характер темы, тема площадки, типографика |
 | `references/components.md` | какой компонент под какое содержание |
 | `references/process.md` | разбор правок, версии, порядок вычитки, проверка в браузере |
-| `scripts/` | аудит вёрстки, линтер текста, наложение темы, пульт |
+| `scripts/` | проверка перед показом, аудит вёрстки, линтер текста, наложение темы, пульт, проверка обновлений |
 | `themes/` | шесть тем, шрифты к ним (SIL OFL 1.1) и как завести свою |
 
 ## Ограничения
@@ -207,13 +231,15 @@ MIT для кода, шаблона и текстов скилла — см. [LI
 
 `html-deck` is a Claude Code / Codex skill that teaches a coding agent to
 build presentation decks as single-file HTML: a fixed 1280×720 stage that
-scales as a whole, one idea per slide, headlines that state the point, and
+scales as a whole, one idea per slide, headlines that name the topic, and
 no AI-slop styling. The rules come from hundreds of real edits a presenter
-made on six real decks (41 before → after pairs, tables of what was
+made on six real decks (47 before → after pairs, tables of what was
 cut and why). The agent interviews you, writes the full slide-by-slide plan
 as text for approval, and only then builds from the template. It can also
 clean up an existing deck, sorting findings into fixes it makes, rewrites it
-shows as a diff, and decisions it leaves to you. It ships with a browser
+shows as a diff, and decisions it leaves to you. One pre-show
+check (`check_deck.py`, needs Playwright) walks every slide and animation step and
+lists what went missing since the version you last saw. It ships with a browser
 layout audit (gaps under 8 px, overflow, WCAG contrast over translucent
 fills, dark fills in a light deck, font size floor), a text linter (words
 per slide, "not X but Y" swings, Latin terms), six themes with embedded OFL
@@ -222,5 +248,6 @@ has a lime brush-stroke marker and a hand-drawn ring; two are dark), and a phone
 only; print to PDF from the browser. The text rules are written for Russian-language decks; layout,
 themes and audit are language-agnostic. Install with
 `/plugin marketplace add tonyprots/html-deck-skill` or
-`npx skills add tonyprots/html-deck-skill --skill html-deck`. MIT license, by
+`npx skills add tonyprots/html-deck-skill --skill html-deck`. The agent checks
+for a new release at most once a week and updates only with your consent. MIT license, by
 [Anton Protsenko](https://tonyprots.ru).

@@ -232,6 +232,20 @@ td .m,.it .m{color:var(--measured-deep);font-weight:700}
 /* ---------- лесенка: пилюля → стрелка с подписью → пилюля ---------- */
 .steps2{max-width:var(--wide);border-left:3px solid var(--flame);padding-left:16px;display:grid;
   grid-template-columns:max-content 260px max-content;column-gap:12px;row-gap:12px;align-items:center}
+/* ---------- схема процесса: шаги со стрелками, для цикла — обратная стрелка снизу ----------
+   <div class="flow"><div class="fs-i"><b>Шаг</b><span>пояснение<em>кто умеет</em></span></div><span class="fa"><svg viewBox="0 0 44 20"><path d="M2 10h36M30 3l8 7-8 7"/></svg></span>…</div>
+   Цикл: обернуть в .flow-wrap и добавить <div class="flow-back"><span>цикл повторяется</span></div> */
+.flow{display:flex;align-items:stretch;max-width:var(--grid)}
+.flow .fs-i{flex:1;min-width:0;background:var(--block-bg);border:var(--block-border);box-shadow:var(--block-shadow);border-radius:var(--block-radius);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.flow .fs-i b{font-size:17px;line-height:1.25}
+.flow .fs-i span{font-size:14.5px;line-height:1.4;color:var(--ink-soft)}
+.flow .fs-i em{display:block;font-style:normal;font-weight:700;color:var(--measured-deep);margin-top:8px;font-size:14px}
+.flow .fa{flex:none;width:44px;display:flex;align-items:center;justify-content:center}
+.flow .fa svg{width:36px;height:18px;fill:none;stroke:var(--flame);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.flow-wrap{max-width:var(--grid);display:flex;flex-direction:column}
+.flow-back{position:relative;height:34px;margin:10px 11% 0;border:2px solid var(--flame);border-top:0;border-radius:0 0 14px 14px}
+.flow-back::before{content:"";position:absolute;left:-8px;top:-12px;border:7px solid transparent;border-top:0;border-bottom:11px solid var(--flame)}
+.flow-back span{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--paper);padding:0 12px;font-size:14px;font-weight:700;color:var(--measured)}
 .steps2-h{grid-column:1/-1;font-size:15px;font-weight:700}
 .rung{display:contents}
 .pill{display:block;background:var(--paper-deep);border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}
@@ -300,6 +314,83 @@ td .m,.it .m{color:var(--measured-deep);font-weight:700}
 
 /* ---------- выделенный блок: светлый с пунктиром акцента (вместо тёмной плашки) ---------- */
 .card.dash{background:var(--paper);border:2px dashed var(--flame)}
+
+/* ---------- скриншот продукта: реальный интерфейс слева, 2–4 пункта справа ----------
+   <div class="shot"><figure><img src="img/x.jpg" alt="Что на снимке"></figure>
+   <ul class="shot-pts"><li><b>Пункт</b><span>пояснение</span></li>…</ul></div>
+   .shot.rev — снимок справа; ширина снимка --shot-w, высота обрезается по --shot-h от верхнего края.
+   Подписи под снимком нет: чей продукт — в заголовке, лиде или пунктах */
+.shot{display:grid;grid-template-columns:var(--shot-w,600px) 1fr;gap:40px;align-items:center;max-width:var(--grid);width:100%}
+.shot.rev{grid-template-columns:1fr var(--shot-w,600px)}
+.shot.rev figure{order:2}
+.shot figure{margin:0;min-width:0}
+.shot img{display:block;width:100%;max-height:var(--shot-h,440px);object-fit:cover;object-position:top left;border-radius:var(--r-l);border:1px solid var(--rule)}
+.shot-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
+.shot-pts li{display:flex;flex-direction:column;gap:4px;padding-left:18px;border-left:3px solid var(--flame)}
+.shot-pts b{font-size:20px;line-height:1.25}
+.shot-pts span{font-size:16.5px;line-height:1.42;color:var(--ink-soft)}
+
+/* ---------- граф: центр и до восьми равноправных узлов вокруг, пунктир от центра ----------
+   <div class="graph"><svg class="g-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   <line x1="50" y1="50" x2="16" y2="16"/>…</svg><div class="g-hub">Центр</div>
+   <div class="g-n" style="grid-area:1/1"><b>Узел</b><span>что внутри</span></div>…</div>
+   Сетка 3×3, центр — ячейка 2/2; концы линий — центры ячеек (16/50/84). Общие свойства узлов — строкой .g-foot под графом */
+.graph{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:16px 64px;max-width:var(--grid);width:100%}
+.graph .g-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.graph .g-lines line{stroke:var(--flame);stroke-width:2;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
+.graph .g-hub{grid-area:2/2;z-index:1;align-self:center;justify-self:center;background:var(--measured);color:var(--on-accent);border-radius:999px;
+  padding:18px 34px;font-family:var(--font-serif);font-weight:var(--display-weight);font-size:26px;line-height:1.15;text-align:center}
+.graph .g-n{z-index:1;background:var(--block-bg);border:var(--block-border);border-radius:var(--block-radius);padding:14px 20px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.graph .g-n.warm{background:var(--block-warm-bg)}
+.graph .g-n b{font-size:19px;line-height:1.25}
+.graph .g-n span{font-size:15px;line-height:1.38;color:var(--ink-soft)}
+.g-foot{max-width:var(--grid);margin-top:16px;font-size:17px;color:var(--ink-soft);text-align:center}
+.g-foot b{color:var(--measured)}
+/* ---------- карта блоков: шапка целого, под ней части с подчастями, снизу сырьё, сбоку внешнее условие ----------
+   <div class="cmap grow"><div class="cm-main"><p class="cm-h">Целое</p><div class="cm-g">
+     <a class="cm-b" href="#s=9"><b>Часть</b><span>подчасть</span><span>подчасть</span></a> … (.w2 — на две колонки, .warm — наша)
+   </div><p class="cm-raw"><b>Сырьё</b> …</p></div><div class="cm-gate"><b>Условие</b><span>…</span></div></div> */
+.cmap{display:grid;grid-template-columns:1fr 212px;gap:20px;max-width:var(--grid);width:100%}
+.cmap .cm-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cmap .cm-h{background:var(--measured);color:var(--on-accent);border-radius:var(--block-radius);padding:12px 24px;font-size:24px;line-height:1.25;font-weight:700;text-align:center}
+.cmap .cm-g{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+.cmap .cm-b{background:var(--block-bg);border:var(--block-border);border-radius:var(--block-radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none}
+.cmap .cm-b.warm{background:var(--block-warm-bg)}
+.cmap .cm-b.w2{grid-column:span 2}
+.cmap a.cm-b:hover b{color:var(--measured-deep)}
+.cmap .cm-b b{font-size:20px;line-height:1.2;margin-bottom:4px}
+.cmap .cm-b span{font-size:16px;line-height:1.3;color:var(--ink-soft)}
+.cmap .cm-raw{border:1.5px dashed var(--ink-faint);border-radius:var(--block-radius);padding:12px 20px;font-size:16px;line-height:1.4;color:var(--ink-soft)}
+.cmap .cm-raw b{color:var(--ink)}
+.cmap .cm-gate{border:1.5px solid var(--flame);border-radius:var(--block-radius);padding:20px 18px;display:flex;flex-direction:column;gap:16px;color:var(--ink);text-decoration:none}
+.cmap .cm-gate > b{font-size:22px;line-height:1.2}
+.cmap .cm-gate span{font-size:16px;line-height:1.35;color:var(--ink-soft)}
+/* ---------- полоски-тезисы: слева тезис, справа чем подтверждён ----------
+   <ol class="strips grow"><li><b>Тезис</b><span>Подтверждение</span></li>…</ol>, 3–5 строк */
+.strips{list-style:none;display:flex;flex-direction:column;gap:12px;max-width:var(--grid);width:100%}
+.strips li{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center;background:var(--block-bg);border:var(--block-border);border-radius:var(--block-radius);padding:14px 30px}
+.strips b{font-size:24px;line-height:1.25}
+.strips span{font-size:18px;line-height:1.4;color:var(--ink-soft)}
+/* ---------- паспорт части: полоса всех частей, слева состав, справа приёмы ----------
+   <div class="pbar"><a class="on">Часть 1</a>…</div>
+   <div class="part grow"><div class="pt-l"><h3>Что хранит</h3><ul><li><b>…</b><span>…</span></li></ul></div>
+   <div class="pt-r"><h3>…</h3><dl><dt>Кто</dt><dd>…</dd></dl></div></div> */
+.pbar{display:flex;gap:6px;max-width:var(--grid)}
+.pbar a{flex:1 1 auto;text-align:center;font-size:13.5px;line-height:1.2;padding:7px 8px;border-radius:999px;background:var(--paper-deep);color:var(--ink-soft);text-decoration:none;white-space:nowrap}
+.pbar a.on{background:var(--measured);color:var(--on-accent);font-weight:700}
+.part{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px;max-width:var(--grid);width:100%}
+.part .pt-l,.part .pt-r{border-radius:var(--block-radius);padding:24px 28px;display:flex;flex-direction:column;min-width:0}
+.part .pt-l{background:var(--block-bg);border:var(--block-border)}
+.part .pt-r{border:1px solid var(--rule)}
+.part h3{font-size:21px;line-height:1.25;margin-bottom:14px}
+.part ul{list-style:none;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}
+.part li b{display:block;font-size:19px;line-height:1.25}
+.part li span{display:block;font-size:16px;line-height:1.4;color:var(--ink-soft);margin-top:3px}
+.part dl{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}
+.part dl > div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px}
+.part dt{font-size:17px;line-height:1.4;font-weight:700}
+.part dd{font-size:17px;line-height:1.42;color:var(--ink-soft)}
+.part dd b{color:var(--ink)}
 
 /* ---------- четыре квадрата: короткие сущности, иконка + имя + одна сноска ---------- */
 .sq4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:var(--grid);align-content:center}
@@ -447,6 +538,8 @@ table.grow{max-width:var(--grid)}
 .card.warm,.sq4 .sq.warm,.sv.warm,.fs li.warm{background:var(--block-warm-bg);border:var(--block-warm-border)}
 .note.takeaway{background:var(--tk-bg);border:var(--tk-border);border-left:var(--tk-bar);border-radius:var(--tk-radius);box-shadow:var(--tk-shadow);font-family:var(--tk-font)}
 .bento-slide{background-color:var(--bento-bg)}
+/* на полном экране не 16:9 вокруг сцены видна страница: красим её под слайд, иначе полосы сверху и снизу */
+body:has(#deck > .bento-slide.on){background-color:var(--bento-bg)}
 .tile{background:var(--tile-bg);border:var(--tile-border);box-shadow:var(--tile-shadow);border-radius:var(--tile-radius)}
 .bmain{font-family:var(--font-serif);font-size:calc(46px * var(--display-scale));line-height:1.05;font-weight:var(--display-weight);letter-spacing:-.02em}
 
