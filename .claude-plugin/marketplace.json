@@ -1,19 +1,19 @@
 {
-  "name": "tonyprots",
+  "name": "tonyprots-html-deck",
   "owner": {
     "name": "Anton Protsenko",
     "url": "https://tonyprots.ru"
   },
   "metadata": {
     "description": "Скиллы Антона Проценко для Claude Code",
-    "version": "1.2.1"
+    "version": "1.2.2"
   },
   "plugins": [
     {
       "name": "html-deck",
       "source": "./",
       "description": "Скилл HTML-презентаций для Claude Code и Codex: создание и правка слайдов, шесть тем, проверка текста и вёрстки.",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": {
         "name": "Anton Protsenko",
         "url": "https://tonyprots.ru"

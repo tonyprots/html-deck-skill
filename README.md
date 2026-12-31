@@ -90,8 +90,10 @@ npx skills add tonyprots/html-deck-skill --skill html-deck
 
 ```text
 /plugin marketplace add tonyprots/html-deck-skill
-/plugin install html-deck@tonyprots
+/plugin install html-deck@tonyprots-html-deck
 ```
+
+Если плагин уже стоит как `html-deck@tonyprots`, см. [«Плагин установлен до версии 1.2.2»](#плагин-установлен-до-версии-122).
 
 **Claude Code и Codex:** команда skills CLI приведена в [быстром старте](#быстрый-старт).
 Чтобы сначала посмотреть доступные скиллы без установки:
@@ -118,7 +120,7 @@ ln -s "$PWD/html-deck-skill/skills/html-deck" ~/.claude/skills/html-deck
 
 | Как установлен | Команда |
 |---|---|
-| Плагин Claude Code | `claude plugin update html-deck@tonyprots`, затем перезапустите Claude Code |
+| Плагин Claude Code | `claude plugin update html-deck@tonyprots-html-deck`, затем перезапустите Claude Code |
 | skills CLI, в проекте | `npx skills update html-deck -p` |
 | skills CLI, для всех проектов | `npx skills update html-deck -g` |
 | Клон репозитория | `git pull --ff-only` в папке клона |
@@ -126,6 +128,31 @@ ln -s "$PWD/html-deck-skill/skills/html-deck" ~/.claude/skills/html-deck
 Проверка обновлений появилась в версии 1.2.0. Если у вас 1.0.0 или 1.1.0, один раз обновите скилл вручную командой из таблицы.
 Скрипт `update_check.py` обращается к GitHub не чаще раза в неделю и узнаёт только номер последнего релиза. Сведений о деках он не отправляет.
 Выключить проверку обновлений можно переменной окружения `HTML_DECK_NO_UPDATE_CHECK=1`.
+
+#### Плагин установлен до версии 1.2.2
+
+До версии 1.2.2 каталог плагинов назывался `tonyprots`, и так же назывались каталоги
+[transcriber](https://github.com/tonyprots/transcriber-skill) и [cinematic-deck](https://github.com/tonyprots/cinematic-deck-skill).
+Claude Code не подключает два каталога с одним именем, поэтому из трёх плагинов ставился только один. Теперь у каждого каталога своё имя.
+
+Переустанавливать html-deck не нужно. Он остаётся в списке плагинов как `html-deck@tonyprots`, и два других ставятся рядом с ним.
+Обновляет его прежняя команда:
+
+```bash
+claude plugin update html-deck@tonyprots
+```
+
+Команды с новым именем при такой установке не сработают. Чтобы перейти на новое имя, удалите старый каталог и поставьте плагин заново.
+Вместе с каталогом удалится и сам html-deck, поэтому нужны все три команды:
+
+```bash
+claude plugin marketplace remove tonyprots
+claude plugin marketplace add tonyprots/html-deck-skill
+claude plugin install html-deck@tonyprots-html-deck
+```
+
+Если вы переносите `settings.json` на другой компьютер, замените в нём старое имя: в `extraKnownMarketplaces` ключ `tonyprots`
+на `tonyprots-html-deck`, в `enabledPlugins` ключ `html-deck@tonyprots` на `html-deck@tonyprots-html-deck`. По старому имени плагин там не установится.
 
 ## Использование
 
@@ -247,7 +274,8 @@ fonts, each with its own card, callout and bento styling (the default "Club"
 has a lime brush-stroke marker and a hand-drawn ring; two are dark), and a phone remote (bring your own relay). Output is HTML
 only; print to PDF from the browser. The text rules are written for Russian-language decks; layout,
 themes and audit are language-agnostic. Install with
-`/plugin marketplace add tonyprots/html-deck-skill` or
+`/plugin marketplace add tonyprots/html-deck-skill` and
+`/plugin install html-deck@tonyprots-html-deck`, or
 `npx skills add tonyprots/html-deck-skill --skill html-deck`. The agent checks
 for a new release at most once a week and updates only with your consent. MIT license, by
 [Anton Protsenko](https://tonyprots.ru).

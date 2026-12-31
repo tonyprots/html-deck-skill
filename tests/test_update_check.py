@@ -84,8 +84,10 @@ class UpdateCheck(unittest.TestCase):
     def test_command_follows_install(self):
         home = self.tmp / "home"
         lock = json.dumps({"skills": {"html-deck": {}}})
-        plugin = self.make(home / ".claude/plugins/cache/tonyprots/html-deck/1.9.0/skills/html-deck")
-        self.assertEqual(uc.how(plugin, home), "claude plugin update html-deck@tonyprots")
+        plugin = self.make(home / ".claude/plugins/cache/tonyprots-html-deck/html-deck/1.9.0/skills/html-deck")
+        self.assertEqual(uc.how(plugin, home), "claude plugin update html-deck@tonyprots-html-deck")
+        before = self.make(home / ".claude/plugins/cache/tonyprots/html-deck/1.9.0/skills/html-deck")
+        self.assertEqual(uc.how(before, home), "claude plugin update html-deck@tonyprots", "установлен до 1.2.2")
         project = self.tmp / "my project"
         local = self.make(project / ".agents/skills/html-deck")
         self.assertIsNone(uc.how(local, home))
@@ -103,6 +105,15 @@ class UpdateCheck(unittest.TestCase):
         (clone / ".claude-plugin/plugin.json").write_text('{"name": "html-deck"}')
         self.assertEqual(uc.how(inside, home), f"git -C {clone} pull --ff-only")
         self.assertIsNone(uc.how(self.skill, home))
+
+    def test_marketplace_has_its_own_name(self):
+        """С общим именем Claude Code подключает только один каталог из трёх."""
+        plugin = uc.read_json(ROOT / ".claude-plugin/plugin.json")["name"]
+        market = uc.read_json(ROOT / ".claude-plugin/marketplace.json")["name"]
+        self.assertEqual((plugin, market), (uc.NAME, "tonyprots-html-deck"))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for command in ("/plugin install", "claude plugin install", "claude plugin update"):
+            self.assertIn(f"{command} {plugin}@{market}", readme)
 
 
 if __name__ == "__main__":
